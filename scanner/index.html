@@ -116,6 +116,12 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
     </div>
     <textarea id="cfg" spellcheck="false" placeholder="vless://...   |   JSON config"></textarea>
     <div class="parsed" id="parsed"></div>
+    <div class="fld" style="margin-top:12px"><label>SNI لینک‌های خروجی (دامنه‌ی netlify.app در ایران فیلتره)</label>
+      <select id="sniSel" style="width:100%;background:rgba(0,0,0,.35);border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:10px;font:inherit;direction:ltr">
+        <option value="kubernetes.io">kubernetes.io</option><option value="letsencrypt.org">letsencrypt.org</option>
+        <option value="vitejs.dev">vitejs.dev</option><option value="gatsbyjs.com">gatsbyjs.com</option>
+        <option value="www.netlify.com">www.netlify.com</option><option value="__own">SNI خود کانفیگ</option><option value="__all">همه (هر IP × ۵ SNI)</option>
+      </select></div>
   </section>
 
   <section class="card">
@@ -207,8 +213,10 @@ function parseCfg(t){
   let name="Netlify"; try{name=decodeURIComponent(m[6]||"Netlify")}catch(e){}
   return {kind:"link",scheme:m[1],user:m[2],address:m[3],port:+(m[4]||443),q,name,site,sni:q.get("sni")||site,path:q.get("path")||"/",net:q.get("type")||"tcp"};
 }
-function linkFor(ip,i){
+const SNIS=["kubernetes.io","letsencrypt.org","vitejs.dev","gatsbyjs.com","www.netlify.com"];
+function linkFor(ip,i,sniOverride){
   const q=new URLSearchParams(cfg.q); if(!q.get("sni")) q.set("sni",cfg.sni); if(!q.get("host")) q.set("host",cfg.site);
+  const sel=sniOverride||$("sniSel").value; if(sel!=="__own"&&sel!=="__all"){q.set("sni",sel);q.set("host",cfg.site)}
   return `${cfg.scheme}://${cfg.user}@${host(ip)}:${cfg.port}?${q.toString()}#${encodeURIComponent(cfg.name+" #"+i+" "+ip)}`;
 }
 function jsonFor(ip){
@@ -360,7 +368,9 @@ function render(){
     :`<div class="empty">هنوز IP تمیزی پیدا نشده</div>`;
   document.querySelectorAll(".cp").forEach(b=>b.onclick=()=>copy(cfg.kind==="link"?linkFor(b.dataset.ip,b.dataset.i):jsonFor(b.dataset.ip),"لینک "+b.dataset.ip+" کپی شد"));
 }
-function allText(){const t=sorted();return cfg.kind==="link"?t.map((r,i)=>linkFor(r.ip,i+1)).join("\n"):t.map(r=>r.ip).join("\n")}
+function allText(){const t=sorted();if(cfg.kind!=="link")return t.map(r=>r.ip).join("\n");
+  if($("sniSel").value==="__all")return t.flatMap((r,i)=>SNIS.map(sn=>linkFor(r.ip,(i+1)+" "+sn,sn))).join("\n");
+  return t.map((r,i)=>linkFor(r.ip,i+1)).join("\n")}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast(msg||"کپی شد")}
 $("cpAll").onclick=()=>copy(allText(),cfg.kind==="link"?"همه‌ی لینک‌ها کپی شد؛ تو v2rayNG از کلیپ‌بورد وارد کن":"IPها کپی شد");
 $("dlTxt").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([allText()],{type:"text/plain"}));a.download="netlify_clean.txt";a.click()};
