@@ -25,7 +25,7 @@ def subnets(n):
 def doh(name, ecs):
     for url in (f"https://dns.google/resolve?name={name}&type=A&edns_client_subnet={ecs}",):
         try:
-            with urllib.request.urlopen(url, timeout=8) as r:
+            with urllib.request.urlopen(url, timeout=5) as r:
                 return {a["data"] for a in json.load(r).get("Answer", []) if a.get("type") == 1}
         except Exception:
             pass
