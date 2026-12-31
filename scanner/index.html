@@ -83,7 +83,7 @@ summary::before{content:"⚙️ "}
 .rk{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--glass2);flex:none}
 .best .rk{background:var(--grad);color:#fff}
 .mid{flex:1;min-width:0}
-.ip{font-size:14px;font-weight:600}
+.ip{font-size:14px;font-weight:600;word-break:break-all}
 .meta{display:flex;gap:10px;font-size:11.5px;color:var(--mut);margin-top:2px}
 .q{height:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
 .q i{display:block;height:100%;border-radius:5px}
@@ -122,7 +122,7 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
     <div class="ttl"><b>حالت اسکن</b></div>
     <div class="modes" id="modes">
       <div class="mode on" data-m="quick"><div class="ic">⚡</div><b>سریع</b><small>لبه‌های سایتت، چند ثانیه</small></div>
-      <div class="mode" data-m="full"><div class="ic">🔭</div><b>کامل</b><small>+ ۲۵۰ منطقه‌ی DNS</small></div>
+      <div class="mode" data-m="full"><div class="ic">🔭</div><b>کامل</b><small>+ IPv6 و ۲۵۰ منطقه</small></div>
       <div class="mode" data-m="deep"><div class="ic">🧬</div><b>عمیق</b><small>کامل + ۸ بار تست هر IP</small></div>
       <div class="mode" data-m="custom"><div class="ic">✍️</div><b>دلخواه</b><small>IP یا رنج خودت</small></div>
     </div>
@@ -131,7 +131,7 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
       <div class="grid">
         <div class="fld"><label>تست هر IP</label><input id="tries" type="number" value="4" min="1" max="10"></div>
         <div class="fld"><label>تایم‌اوت (ms)</label><input id="timeout" type="number" value="2500" min="500" step="250"></div>
-        <div class="fld"><label>هم‌زمانی</label><input id="conc" type="number" value="20" min="1" max="64"></div>
+        <div class="fld"><label>هم‌زمانی</label><input id="conc" type="number" value="32" min="1" max="96"></div>
         <div class="fld"><label>تعداد نتیجه</label><input id="top" type="number" value="20" min="1" max="100"></div>
       </div>
     </details>
@@ -174,9 +174,16 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
 const SAMPLE="vless://YOUR-UUID@yoursite.netlify.app:443?encryption=none&security=tls&sni=yoursite.netlify.app&fp=chrome&alpn=h2%2Chttp%2F1.1&type=xhttp&host=yoursite.netlify.app&path=%2FYOUR-PATH%2Fx000&mode=packet-up#Netlify";
 const $=id=>document.getElementById(id);
 const ECS=["5.160.0.0/16","2.176.0.0/16","2.144.0.0/16","31.56.0.0/16","37.98.0.0/16","46.224.0.0/16","78.38.0.0/16","85.185.0.0/16","94.182.0.0/16","151.232.0.0/16","185.112.32.0/22","188.208.0.0/16","5.200.0.0/16","91.98.0.0/16","176.65.0.0/16","86.55.0.0/16","185.244.0.0/16","88.255.0.0/16","78.160.0.0/16","94.200.0.0/16","5.30.0.0/16","46.4.0.0/16","88.198.0.0/16","5.9.0.0/16","51.15.0.0/16","62.210.0.0/16","145.239.0.0/16","77.88.0.0/16","13.48.0.0/16","15.161.0.0/16","18.130.0.0/16","3.0.0.0/16","13.232.0.0/16","8.8.8.0/24","1.1.1.0/24","202.12.0.0/16"];
-const VERIFIED=["13.52.188.95", "13.215.239.219", "15.229.173.185", "16.179.249.222", "18.208.88.157", "35.157.26.135", "52.52.192.191", "52.74.6.109", "54.232.119.62", "54.253.94.210", "63.176.8.12", "63.176.8.218", "75.2.60.5", "98.84.224.111", "99.83.231.61"]; // Netlify edges checked 2026-12-31
+let VERIFIED=["3.33.186.135", "13.52.188.95", "13.215.239.219", "15.197.167.90", "15.229.173.185", "16.179.249.222", "18.208.88.157", "35.157.26.135", "52.52.192.191", "52.74.6.109", "54.232.119.62", "54.253.94.210", "63.176.8.12", "63.176.8.218", "75.2.60.5", "98.84.224.111", "99.83.231.61"], VERIFIED6=["2406:da11:5dd:d901::1f5", "2406:da12:53f:c100::1f5", "2406:da14:ef6:8500::1f5", "2406:da18:b3d:e201::1f5", "2406:da18:b3d:e201::258", "2406:da18:b3d:e201::259", "2406:da1a:103:e602::1f5", "2406:da1c:cc9:3500::1f5", "2406:da1c:cc9:3500::258", "2406:da1c:cc9:3500::259", "2600:1f11:870:e601::1f5", "2600:1f16:1a4:a001::1f5", "2600:1f16:1a4:a001::1f6", "2600:1f18:16e:df01::1f5", "2600:1f18:16e:df01::1f6", "2600:1f18:16e:df01::258", "2600:1f18:16e:df01::259", "2600:1f1c:446:4900::1f5", "2600:1f1c:446:4900::1f6", "2600:1f1c:446:4900::258", "2600:1f1c:446:4900::259", "2600:1f1e:7c1:c300::1f5", "2600:1f1e:7c1:c300::258", "2600:1f1e:7c1:c300::259", "2606:4700:3031::ac43:90fe", "2606:4700:3035::6815:5f88", "2a05:d014:58f:6200::1f5", "2a05:d014:58f:6200::1f6", "2a05:d014:58f:6200::258", "2a05:d014:58f:6200::259", "2a05:d01c:9e6:f102::1f5"]; // fallback; fresh list loads from data/netlify-edges.json
 const ANYCAST=["75.2.60.5","99.83.231.61"];
 const ECS_WIDE=(()=>{const o=[];for(let a=1;a<224;a++){if(a===10||a===127)continue;o.push(a+"."+((a*73)%256)+".0.0/16")}return o})();
+const LIST_URLS=["../data/netlify-edges.json","https://amirjam000.github.io/Netlify-tunnel/data/netlify-edges.json"];
+let listInfo="داخلی";
+async function loadList(){
+  for(const u of LIST_URLS){try{const r=await fetch(u,{cache:"no-store",signal:AbortSignal.timeout(5000)});if(!r.ok)continue;const j=await r.json();
+    if(j.ips&&j.ips.length){VERIFIED=j.ips;VERIFIED6=j.ipv6||[];listInfo=(j.updated||"").slice(0,16).replace("T"," ");return true}}catch(e){}}
+  return false;
+}
 let mode="quick",sortBy="score",cfg=null,stopFlag=false,running=false,results=[];
 const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1600)}
@@ -202,7 +209,7 @@ function parseCfg(t){
 }
 function linkFor(ip,i){
   const q=new URLSearchParams(cfg.q); if(!q.get("sni")) q.set("sni",cfg.sni); if(!q.get("host")) q.set("host",cfg.site);
-  return `${cfg.scheme}://${cfg.user}@${ip}:${cfg.port}?${q.toString()}#${encodeURIComponent(cfg.name+" #"+i+" "+ip)}`;
+  return `${cfg.scheme}://${cfg.user}@${host(ip)}:${cfg.port}?${q.toString()}#${encodeURIComponent(cfg.name+" #"+i+" "+ip)}`;
 }
 function jsonFor(ip){
   const j=JSON.parse(JSON.stringify(cfg.json));
@@ -233,10 +240,12 @@ document.querySelectorAll(".tab").forEach(el=>el.onclick=()=>{
 });
 
 // ---------- ip helpers ----------
+const host=ip=>ip.includes(":")?`[${ip}]`:ip;
 const ip2n=ip=>ip.split(".").reduce((a,b)=>a*256+(+b),0);
 const n2ip=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255].join(".");
 function hosts(c){
   c=c.trim(); if(!c) return [];
+  if(c.includes(":")&&!c.includes("/")) return [c.replace(/[\[\]]/g,"")];
   if(!c.includes("/")) return /^\d+\.\d+\.\d+\.\d+$/.test(c)?[c]:[];
   let [ip,p]=c.split("/");p=Math.max(16,+p);
   const size=2**(32-p), base=Math.floor(ip2n(ip)/size)*size, out=[];
@@ -250,15 +259,21 @@ async function doh(name,ecs){
   try{const r=await fetch(`https://dns.google/resolve?name=${name}&type=A&edns_client_subnet=${ecs}`,{signal:AbortSignal.timeout(6000)});
     return ((await r.json()).Answer||[]).filter(a=>a.type===1).map(a=>a.data)}catch(e){return []}
 }
+async function doh6(name,ecs){
+  try{const r=await fetch(`https://dns.google/resolve?name=${name}&type=AAAA&edns_client_subnet=${ecs}`,{signal:AbortSignal.timeout(6000)});
+    return ((await r.json()).Answer||[]).filter(a=>a.type===28).map(a=>a.data)}catch(e){return []}
+}
 async function dohCf(name){
   try{const r=await fetch(`https://cloudflare-dns.com/dns-query?name=${name}&type=A`,{headers:{accept:"application/dns-json"},signal:AbortSignal.timeout(6000)});
     return ((await r.json()).Answer||[]).filter(a=>a.type===1).map(a=>a.data)}catch(e){return []}
 }
 async function discover(site,wide){
-  const set=new Set([...ANYCAST,...VERIFIED]); let d=0; const list=wide?[...ECS,...ECS_WIDE]:ECS;
+  await loadList();
+  const set=new Set([...ANYCAST,...VERIFIED,...(wide?VERIFIED6:[])]); let d=0; const list=wide?[...ECS,...ECS_WIDE]:ECS;
   phase(`پیدا کردن لبه‌های نتلیفای از ${fa(list.length)} منطقه…`);
   await pool(list.map(e=>async()=>{(await doh(site,e)).forEach(x=>set.add(x));arc(++d/list.length*.15)}),12);
   (await dohCf(site)).forEach(x=>set.add(x));
+  if(wide) await pool(ECS.slice(0,12).map(e=>async()=>{(await doh6(site,e)).forEach(x=>set.add(x))}),12);
   if(/^\d+\.\d+\.\d+\.\d+$/.test(cfg.address)) set.add(cfg.address);
   return [...set];
 }
@@ -268,7 +283,7 @@ async function discover(site,wide){
 // to that error ≈ TCP + TLS round trips; a blocked/dropped IP runs into the timeout.
 async function probeOnce(ip,port,to){
   const t0=performance.now();
-  try{await fetch(`https://${ip}:${port}/__nf${Math.random().toString(36).slice(2)}`,{mode:"no-cors",cache:"no-store",signal:AbortSignal.timeout(to)});return performance.now()-t0}
+  try{await fetch(`https://${host(ip)}:${port}/__nf${Math.random().toString(36).slice(2)}`,{mode:"no-cors",cache:"no-store",signal:AbortSignal.timeout(to)});return performance.now()-t0}
   catch(e){const dt=performance.now()-t0; if(e.name==="TimeoutError"||e.name==="AbortError"||dt>=to-5||dt<8) return null; return dt}
 }
 async function probe(ip,port,tries,to){
@@ -299,15 +314,24 @@ $("go").onclick=async()=>{
   else{ips=await discover(cfg.site,mode!=="quick")}
   const tr=mode==="deep"?Math.max(tries,8):tries, base=mode==="custom"?0:.15;
   phase(`تست ${fa(ips.length)} IP، هر کدوم ${fa(tr)} بار`);
-  let done=0;
+  // phase 1: one fast try per IP, high concurrency
+  const fastTo=Math.min(to,1800), p1=[]; let done=0;
+  phase(`مرحله ۱: غربال سریع ${fa(ips.length)} IP`);
   await pool(ips.map(ip=>async()=>{
-    const r=await probe(ip,cfg.port,tr,to);done++;
-    if(r){results.push(r);$("sOk").textContent=fa(results.length);if(results.length<=3||results.length%4===0)render()}
-    $("sDone").textContent=fa(done);const f=base+(1-base)*done/ips.length;arc(f);const p=$("pct");if(p)p.textContent=fa(Math.round(f*100))+"٪";
+    const t=await probeOnce(ip,cfg.port,fastTo); done++; if(t!=null)p1.push(ip);
+    $("sDone").textContent=fa(done); const f=base+(1-base)*.5*done/ips.length; arc(f); const p=$("pct"); if(p)p.textContent=fa(Math.round(f*100))+"٪";
+  }),Math.max(conc,48));
+  // phase 2: full measurement on survivors only
+  phase(`مرحله ۲: اندازه‌گیری دقیق ${fa(p1.length)} IP زنده، هر کدوم ${fa(tr)} بار`);
+  let d2=0;
+  await pool(p1.map(ip=>async()=>{
+    const r=await probe(ip,cfg.port,tr,to); d2++;
+    if(r){results.push(r);$("sOk").textContent=fa(results.length);if(results.length<=3||results.length%3===0)render()}
+    const f=base+(1-base)*(.5+.5*d2/Math.max(1,p1.length)); arc(f); const p=$("pct"); if(p)p.textContent=fa(Math.round(f*100))+"٪";
   }),conc);
   clearInterval(tick);running=false;
   go.classList.remove("run");go.classList.add("pulse");go.innerHTML=`اسکن دوباره<small>Scan again</small>`;
-  phase(stopFlag?"متوقف شد":results.length?`تمام شد ✓ ${fa(results.length)} IP تمیز`:"IP تمیزی پیدا نشد؛ حالت کامل یا عمیق رو امتحان کن");
+  phase(stopFlag?"متوقف شد":results.length?`تمام شد ✓ ${fa(results.length)} IP تمیز · لیست ${listInfo}`:"IP تمیزی پیدا نشد؛ حالت کامل یا عمیق رو امتحان کن");
   render(); if(results.length) $("resCard").scrollIntoView({behavior:"smooth"});
 };
 
