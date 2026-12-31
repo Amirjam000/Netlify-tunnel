@@ -122,8 +122,8 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
     <div class="ttl"><b>حالت اسکن</b></div>
     <div class="modes" id="modes">
       <div class="mode on" data-m="quick"><div class="ic">⚡</div><b>سریع</b><small>لبه‌های سایتت، چند ثانیه</small></div>
-      <div class="mode" data-m="full"><div class="ic">🔭</div><b>کامل</b><small>+ همسایه‌های ‎/24</small></div>
-      <div class="mode" data-m="deep"><div class="ic">🧬</div><b>عمیق</b><small>‎/22 + رنج‌ها، دقیق‌تر</small></div>
+      <div class="mode" data-m="full"><div class="ic">🔭</div><b>کامل</b><small>+ ۲۵۰ منطقه‌ی DNS</small></div>
+      <div class="mode" data-m="deep"><div class="ic">🧬</div><b>عمیق</b><small>کامل + ۸ بار تست هر IP</small></div>
       <div class="mode" data-m="custom"><div class="ic">✍️</div><b>دلخواه</b><small>IP یا رنج خودت</small></div>
     </div>
     <div id="customBox"><textarea id="custom" style="min-height:70px" placeholder="99.83.231.61, 52.52.192.0/24"></textarea></div>
@@ -163,7 +163,7 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
       <button class="btn pri" id="cpAll">کپی همه‌ی لینک‌ها</button>
       <button class="btn sec" id="dlTxt">دانلود فایل</button>
     </div>
-    <div class="note">امتیاز کیفیت از پینگ، نوسان و درصد قطعی ساخته می‌شه. مرورگر نمی‌تونه سرعت داخل تونل رو بگیره؛ دو سه تای اول رو تو v2rayNG با «تست سرعت» امتحان کن و سریع‌ترین رو نگه دار.</div>
+    <div class="note">فقط IPهایی که واقعاً لبه‌ی نتلیفای‌اند تست می‌شن (لیست تأییدشده + جواب DNS خود نتلیفای). امتیاز کیفیت از پینگ، نوسان و درصد قطعی ساخته می‌شه. مرورگر نمی‌تونه سرعت داخل تونل رو بگیره؛ دو سه تای اول رو تو v2rayNG با «تست سرعت» امتحان کن و سریع‌ترین رو نگه دار.</div>
   </section>
 
   <footer>Netlify-tunnel · Amirjam000 · همه‌چیز داخل مرورگر خودت اجرا می‌شه</footer>
@@ -174,8 +174,9 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
 const SAMPLE=__SAMPLE__;
 const $=id=>document.getElementById(id);
 const ECS=["5.160.0.0/16","2.176.0.0/16","2.144.0.0/16","31.56.0.0/16","37.98.0.0/16","46.224.0.0/16","78.38.0.0/16","85.185.0.0/16","94.182.0.0/16","151.232.0.0/16","185.112.32.0/22","188.208.0.0/16","5.200.0.0/16","91.98.0.0/16","176.65.0.0/16","86.55.0.0/16","185.244.0.0/16","88.255.0.0/16","78.160.0.0/16","94.200.0.0/16","5.30.0.0/16","46.4.0.0/16","88.198.0.0/16","5.9.0.0/16","51.15.0.0/16","62.210.0.0/16","145.239.0.0/16","77.88.0.0/16","13.48.0.0/16","15.161.0.0/16","18.130.0.0/16","3.0.0.0/16","13.232.0.0/16","8.8.8.0/24","1.1.1.0/24","202.12.0.0/16"];
-const ANYCAST=["75.2.60.5","99.83.190.102","99.83.231.61"];
-const DEEP=["75.2.60.0/24","99.83.190.0/24","99.83.231.0/24"];
+const VERIFIED=["13.52.188.95", "13.215.239.219", "15.229.173.185", "16.179.249.222", "18.208.88.157", "35.157.26.135", "52.52.192.191", "52.74.6.109", "54.232.119.62", "54.253.94.210", "63.176.8.12", "63.176.8.218", "75.2.60.5", "98.84.224.111", "99.83.231.61"]; // Netlify edges checked 2026-12-31
+const ANYCAST=["75.2.60.5","99.83.231.61"];
+const ECS_WIDE=(()=>{const o=[];for(let a=1;a<224;a++){if(a===10||a===127)continue;o.push(a+"."+((a*73)%256)+".0.0/16")}return o})();
 let mode="quick",sortBy="score",cfg=null,stopFlag=false,running=false,results=[];
 const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1600)}
@@ -253,10 +254,10 @@ async function dohCf(name){
   try{const r=await fetch(`https://cloudflare-dns.com/dns-query?name=${name}&type=A`,{headers:{accept:"application/dns-json"},signal:AbortSignal.timeout(6000)});
     return ((await r.json()).Answer||[]).filter(a=>a.type===1).map(a=>a.data)}catch(e){return []}
 }
-async function discover(site){
-  const set=new Set(ANYCAST); let d=0;
-  phase(`پیدا کردن لبه‌های ${site} از ${fa(ECS.length)} منطقه…`);
-  await pool(ECS.map(e=>async()=>{(await doh(site,e)).forEach(x=>set.add(x));arc(++d/ECS.length*.15)}),12);
+async function discover(site,wide){
+  const set=new Set([...ANYCAST,...VERIFIED]); let d=0; const list=wide?[...ECS,...ECS_WIDE]:ECS;
+  phase(`پیدا کردن لبه‌های نتلیفای از ${fa(list.length)} منطقه…`);
+  await pool(list.map(e=>async()=>{(await doh(site,e)).forEach(x=>set.add(x));arc(++d/list.length*.15)}),12);
   (await dohCf(site)).forEach(x=>set.add(x));
   if(/^\d+\.\d+\.\d+\.\d+$/.test(cfg.address)) set.add(cfg.address);
   return [...set];
@@ -278,7 +279,7 @@ async function probe(ip,port,tries,to){
   const mean=l.reduce((a,b)=>a+b,0)/l.length, jit=Math.sqrt(l.reduce((a,b)=>a+(b-mean)**2,0)/l.length);
   const loss=1-l.length/tries;
   const score=Math.round(med+jit*1.5+loss*800);
-  return {ip,ok:l.length,tries,ms:Math.round(med),jit:Math.round(jit),loss,score};
+  return {ip,ok:l.length,tries,ms:Math.round(med),jit:Math.round(jit),loss,score,unv:mode==="custom"&&!VERIFIED.includes(ip)};
 }
 async function pool(tasks,n){let i=0;const w=async()=>{while(i<tasks.length&&!stopFlag){await tasks[i++]()}};await Promise.all(Array.from({length:Math.min(n,tasks.length)},w))}
 const arc=f=>$("arc").style.strokeDashoffset=565.5*(1-Math.min(1,f));
@@ -295,9 +296,8 @@ $("go").onclick=async()=>{
   const T0=performance.now(),tick=setInterval(()=>$("sT").textContent=fa(Math.round((performance.now()-T0)/1000))+"s",500);
   let ips=[];
   if(mode==="custom"){$("custom").value.split(/[\s,]+/).forEach(c=>hosts(c).forEach(x=>ips.push(x)));ips=[...new Set(ips)]}
-  else{const seeds=await discover(cfg.site);
-    ips=mode==="quick"?seeds:mode==="full"?around(seeds,24):(()=>{const s=new Set(around(seeds,22));DEEP.forEach(r=>hosts(r).forEach(x=>s.add(x)));return [...s]})()}
-  const tr=mode==="deep"?Math.max(tries,5):tries, base=mode==="custom"?0:.15;
+  else{ips=await discover(cfg.site,mode!=="quick")}
+  const tr=mode==="deep"?Math.max(tries,8):tries, base=mode==="custom"?0:.15;
   phase(`تست ${fa(ips.length)} IP، هر کدوم ${fa(tr)} بار`);
   let done=0;
   await pool(ips.map(ip=>async()=>{
@@ -329,7 +329,7 @@ function render(){
     const qc=q>66?"#35e08b":q>40?"#ffb547":"#ff5d6c";
     return `<div class="item ${i===0?"best":""}"><div class="rk">${fa(i+1)}</div>
       <div class="mid"><div class="ip ltr">${r.ip}</div>
-        <div class="meta"><span>نوسان ${fa(r.jit)}ms</span><span>موفق ${fa(r.ok)}/${fa(r.tries)}</span></div>
+        <div class="meta"><span>نوسان ${fa(r.jit)}ms</span><span>موفق ${fa(r.ok)}/${fa(r.tries)}</span>${r.unv?'<span class="y">تأییدنشده</span>':''}</div>
         <div class="q"><i style="width:${q}%;background:${qc}"></i></div></div>
       <div class="ping ${c}">${fa(r.ms)}<small>ms</small></div>
       <button class="cp" data-ip="${r.ip}" data-i="${i+1}" aria-label="copy">${cpIcon}</button></div>`}).join("")
