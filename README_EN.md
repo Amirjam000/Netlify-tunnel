@@ -41,3 +41,7 @@ Modes: 1 Quick (your site's Netlify edges via DNS from 36 regions + anycast), 2 
 Non-interactive: `python3 scanner/netlify_scan.py --link "vless://..." --mode 2 --yes --speed`
 
 Browser version (phone, nothing to install): https://amirjam000.github.io/Netlify-tunnel/scanner/ — paste your config, pick a mode, get IPs sorted by quality, ping or stability with ready links. A browser cannot test in-tunnel speed or SNI; use the Python version for that.
+
+## Auto config
+
+`tools/make_auto.py` turns your one vless:// XHTTP link into an Auto balancer config: every Netlify edge x every tested "white" SNI (Netlify-hosted sites), Host stays your site. `python3 tools/make_auto.py "vless://..." > auto.json`, then import in v2rayNG. Needs Xray-core 26.2.6+.
