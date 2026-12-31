@@ -96,7 +96,8 @@ def build_link(cfg, ip, sni=None, name=None):
     q["host"] = cfg["site"]
     qs = urllib.parse.urlencode(q, quote_via=urllib.parse.quote)
     tag = urllib.parse.quote(name or f"{cfg['name']} {ip}")
-    return f"vless://{cfg['uuid']}@{ip}:{cfg['port']}?{qs}#{tag}"
+    h = f"[{ip}]" if ":" in ip else ip
+    return f"vless://{cfg['uuid']}@{h}:{cfg['port']}?{qs}#{tag}"
 
 
 def xray_config(cfg, ip, sni, port):
@@ -135,8 +136,22 @@ def doh(name, ecs):
     return out
 
 
-def discover(site):
-    ips = set(ANYCAST)
+LIST_URL = "https://amirjam000.github.io/Netlify-tunnel/data/netlify-edges.json"
+
+
+def edge_list(v6=False):
+    try:
+        with urllib.request.urlopen(LIST_URL, timeout=8) as r:
+            d = json.load(r)
+        print(col(f"[*] edge list {d.get('updated', '')}: {len(d['ips'])} IPv4, "
+                  f"{len(d.get('ipv6', []))} IPv6", "c"))
+        return set(d["ips"]) | (set(d.get("ipv6", [])) if v6 else set())
+    except Exception:
+        return set()
+
+
+def discover(site, v6=False):
+    ips = set(ANYCAST) | edge_list(v6)
     with cf.ThreadPoolExecutor(16) as ex:
         for s in ex.map(lambda e: doh(site, e), ECS):
             ips |= s
@@ -157,7 +172,8 @@ def hosts_of(cidr):
 def expand(seeds, prefix):
     out = set(seeds)
     for ip in seeds:
-        out |= set(hosts_of(f"{ip}/{prefix}"))
+        if ":" not in ip:
+            out |= set(hosts_of(f"{ip}/{prefix}"))
     return out
 
 
@@ -212,7 +228,7 @@ def probe(ip, cfg, sni, tries, timeout):
 
 
 def scan(ips, cfg, sni, tries, timeout, threads):
-    ips = sorted(set(ips), key=lambda x: tuple(map(int, x.split("."))))
+    ips = sorted(set(ips), key=lambda x: ipaddress.ip_address(x).packed.rjust(16, b"\0"))
     print(col(f"[*] testing {len(ips)} IPs, {tries} tries each, SNI={sni}", "c"))
     res, done, t0 = [], 0, time.time()
     with cf.ThreadPoolExecutor(threads) as ex:
@@ -432,7 +448,7 @@ def run(mode, cfg, a):
     tries, timeout, threads = a.tries, a.timeout, a.threads
     if mode in ("1", "2", "3", "4"):
         print(col(f"[*] finding Netlify edges for {site} from {len(ECS)} regions ...", "c"))
-        seeds = discover(site)
+        seeds = discover(site, v6=mode in ("2", "3"))
         print(col(f"[*] {len(seeds)} edges: {', '.join(sorted(seeds))}", "c"))
     if mode == "1":
         res = scan(seeds, cfg, cfg["sni"], tries, timeout, threads)
@@ -491,7 +507,7 @@ def main():
     ap.add_argument("--mode", help="1..7 (else menu)")
     ap.add_argument("--tries", type=int, default=3)
     ap.add_argument("--timeout", type=float, default=4)
-    ap.add_argument("--threads", type=int, default=80)
+    ap.add_argument("--threads", type=int, default=150)
     ap.add_argument("--top", type=int, default=10)
     ap.add_argument("--mb", type=int, default=5, help="MB per speed test")
     ap.add_argument("--xray", help="path to xray-core")
