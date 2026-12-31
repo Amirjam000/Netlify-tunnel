@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<title>اسکنر IP تمیز نتلیفای</title>
+<style>
+@font-face{font-family:Vz;src:url(data:font/woff2;base64,__FONT_R__) format("woff2");font-weight:400}
+@font-face{font-family:Vz;src:url(data:font/woff2;base64,__FONT_B__) format("woff2");font-weight:700}
+:root{
+  --bg:#07090f;--glass:rgba(255,255,255,.045);--glass2:rgba(255,255,255,.08);--bd:rgba(255,255,255,.09);
+  --tx:#eef2f7;--mut:#8f9bb0;--teal:#2ee6c5;--teal2:#14b8a6;--rose:#ff4f79;--amber:#ffb547;--ok:#35e08b;--bad:#ff5d6c;
+  --grad:linear-gradient(135deg,#2ee6c5 0%,#4f8bff 55%,#ff4f79 100%);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Vz,Tahoma,sans-serif;font-size:15px;line-height:1.75}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;
+  background:radial-gradient(40% 35% at 85% 5%,rgba(46,230,197,.22),transparent 70%),
+             radial-gradient(35% 30% at 10% 30%,rgba(79,139,255,.18),transparent 70%),
+             radial-gradient(40% 35% at 60% 100%,rgba(255,79,121,.16),transparent 70%);filter:blur(10px)}
+.wrap{max-width:560px;margin:auto;padding:18px 14px 60px}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+header{display:flex;align-items:center;gap:12px;margin:6px 2px 18px}
+.logo{width:48px;height:48px;border-radius:15px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 30px rgba(46,230,197,.35)}
+.logo svg{width:26px;height:26px}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.2px}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:12.5px;color:var(--mut)}
+.card{background:var(--glass);border:1px solid var(--bd);border-radius:22px;padding:16px;margin-bottom:14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.ttl{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ttl b{font-size:14.5px}
+.chips{display:flex;gap:6px}
+.chip{font:inherit;font-size:12px;color:var(--tx);background:var(--glass2);border:1px solid var(--bd);border-radius:99px;padding:5px 11px;cursor:pointer}
+.chip:active{transform:scale(.96)}
+textarea{width:100%;min-height:96px;resize:vertical;background:rgba(0,0,0,.35);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:12px;font-size:12px;line-height:1.6;outline:none;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace}
+textarea:focus{border-color:rgba(46,230,197,.55);box-shadow:0 0 0 4px rgba(46,230,197,.12)}
+.parsed{margin-top:10px;display:none;gap:6px;flex-wrap:wrap}
+.parsed.on{display:flex}
+.pill{font-size:11.5px;padding:4px 10px;border-radius:99px;background:rgba(46,230,197,.1);border:1px solid rgba(46,230,197,.28);color:#bff7ec}
+.pill.err{background:rgba(255,93,108,.1);border-color:rgba(255,93,108,.35);color:#ffc2c8}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{position:relative;border:1px solid var(--bd);background:rgba(0,0,0,.25);border-radius:18px;padding:12px;cursor:pointer;transition:.2s}
+.mode .ic{font-size:20px;line-height:1}
+.mode b{display:block;font-size:14px;margin-top:6px}
+.mode small{color:var(--mut);font-size:11.5px}
+.mode.on{border-color:transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--grad) border-box;border:1.5px solid transparent;box-shadow:0 6px 24px rgba(79,139,255,.18)}
+.mode.on::after{content:"✓";position:absolute;top:10px;left:12px;width:20px;height:20px;border-radius:50%;background:var(--teal);color:#05211c;font-size:12px;display:grid;place-items:center;font-weight:700}
+#customBox{display:none;margin-top:10px}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--mut);font-size:13px;list-style:none}
+summary::before{content:"⚙️ "}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.fld label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.fld input{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:9px 11px;font:inherit;direction:ltr;text-align:center;outline:none}
+.start{display:flex;flex-direction:column;align-items:center;padding:22px 16px}
+.ring{position:relative;width:190px;height:190px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .bgc{stroke:rgba(255,255,255,.07)}
+.ring .fgc{stroke:url(#g1);stroke-linecap:round;stroke-dasharray:565.5;stroke-dashoffset:565.5;transition:stroke-dashoffset .3s}
+.go{position:absolute;inset:18px;border-radius:50%;border:0;cursor:pointer;color:#05211c;font:inherit;font-weight:700;font-size:19px;
+  background:radial-gradient(circle at 30% 25%,#8ff6e4,#2ee6c5 45%,#14b8a6);box-shadow:0 12px 40px rgba(46,230,197,.45),inset 0 -6px 18px rgba(0,0,0,.18);transition:.25s;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.go small{font-size:11.5px;font-weight:400;opacity:.75}
+.go.run{background:radial-gradient(circle at 30% 25%,#22293a,#121722);color:var(--tx);box-shadow:inset 0 0 0 1px var(--bd)}
+.go.run b{font-size:30px;font-family:Vz}
+.go:active{transform:scale(.97)}
+.go.pulse{animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 12px 40px rgba(46,230,197,.45),0 0 0 0 rgba(46,230,197,.35)}50%{box-shadow:0 12px 40px rgba(46,230,197,.45),0 0 0 18px rgba(46,230,197,0)}}
+.phase{margin-top:14px;font-size:13px;color:var(--mut);text-align:center;min-height:22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:12px}
+.st{background:rgba(0,0,0,.25);border:1px solid var(--bd);border-radius:14px;padding:8px;text-align:center}
+.st b{display:block;font-size:18px}
+.st small{color:var(--mut);font-size:11px}
+#resCard{display:none}
+.tabs{display:flex;background:rgba(0,0,0,.3);border:1px solid var(--bd);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.tab{flex:1;text-align:center;font-size:12.5px;padding:7px 4px;border-radius:10px;cursor:pointer;color:var(--mut)}
+.tab.on{background:var(--glass2);color:var(--tx);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid var(--bd);border-radius:16px;padding:10px 12px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.item.best{background:linear-gradient(rgba(10,16,22,.92),rgba(10,16,22,.92)) padding-box,var(--grad) border-box;border:1.5px solid transparent}
+.rk{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--glass2);flex:none}
+.best .rk{background:var(--grad);color:#fff}
+.mid{flex:1;min-width:0}
+.ip{font-size:14px;font-weight:600}
+.meta{display:flex;gap:10px;font-size:11.5px;color:var(--mut);margin-top:2px}
+.q{height:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:6px}
+.q i{display:block;height:100%;border-radius:5px}
+.ping{font-weight:700;font-size:15px;text-align:center;min-width:56px}
+.ping small{display:block;font-size:10px;color:var(--mut);font-weight:400}
+.cp{border:1px solid var(--bd);background:var(--glass2);color:var(--tx);width:36px;height:36px;border-radius:11px;cursor:pointer;flex:none;display:grid;place-items:center}
+.cp svg{width:16px;height:16px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{border:0;border-radius:14px;padding:12px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.btn.pri{background:var(--grad);color:#fff;box-shadow:0 8px 24px rgba(79,139,255,.3)}
+.btn.sec{background:var(--glass2);color:var(--tx);border:1px solid var(--bd);font-weight:400}
+.empty{text-align:center;color:var(--mut);font-size:13px;padding:18px}
+.note{font-size:12px;color:var(--mut);margin-top:12px;line-height:1.9}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;background:#151b26;border:1px solid var(--bd);padding:10px 18px;border-radius:99px;font-size:13px;transition:.3s;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
+.g{color:var(--ok)}.y{color:var(--amber)}.r{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+    <div><h1>اسکنر <span>IP تمیز</span> نتلیفای</h1><div class="tag">روی گوشی خودت، با اینترنت خودت</div></div>
+  </header>
+
+  <section class="card">
+    <div class="ttl"><b>کانفیگ</b>
+      <div class="chips"><button class="chip" id="paste">📋 چسباندن</button><button class="chip" id="sample">نمونه</button></div>
+    </div>
+    <textarea id="cfg" spellcheck="false" placeholder="vless://...   |   JSON config"></textarea>
+    <div class="parsed" id="parsed"></div>
+  </section>
+
+  <section class="card">
+    <div class="ttl"><b>حالت اسکن</b></div>
+    <div class="modes" id="modes">
+      <div class="mode on" data-m="quick"><div class="ic">⚡</div><b>سریع</b><small>لبه‌های سایتت، چند ثانیه</small></div>
+      <div class="mode" data-m="full"><div class="ic">🔭</div><b>کامل</b><small>+ همسایه‌های ‎/24</small></div>
+      <div class="mode" data-m="deep"><div class="ic">🧬</div><b>عمیق</b><small>‎/22 + رنج‌ها، دقیق‌تر</small></div>
+      <div class="mode" data-m="custom"><div class="ic">✍️</div><b>دلخواه</b><small>IP یا رنج خودت</small></div>
+    </div>
+    <div id="customBox"><textarea id="custom" style="min-height:70px" placeholder="99.83.231.61, 52.52.192.0/24"></textarea></div>
+    <details><summary>تنظیمات پیشرفته</summary>
+      <div class="grid">
+        <div class="fld"><label>تست هر IP</label><input id="tries" type="number" value="4" min="1" max="10"></div>
+        <div class="fld"><label>تایم‌اوت (ms)</label><input id="timeout" type="number" value="2500" min="500" step="250"></div>
+        <div class="fld"><label>هم‌زمانی</label><input id="conc" type="number" value="20" min="1" max="64"></div>
+        <div class="fld"><label>تعداد نتیجه</label><input id="top" type="number" value="20" min="1" max="100"></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card start">
+    <div class="ring">
+      <svg viewBox="0 0 200 200"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset=".55" stop-color="#4f8bff"/><stop offset="1" stop-color="#ff4f79"/></linearGradient></defs>
+        <circle class="bgc" cx="100" cy="100" r="90"/><circle class="fgc" id="arc" cx="100" cy="100" r="90"/></svg>
+      <button class="go pulse" id="go">شروع اسکن<small>Tap to scan</small></button>
+    </div>
+    <div class="phase" id="phase">کانفیگ رو بذار و بزن شروع</div>
+    <div class="stats">
+      <div class="st"><b id="sDone">0</b><small>تست‌شده</small></div>
+      <div class="st"><b id="sOk" class="g">0</b><small>تمیز</small></div>
+      <div class="st"><b id="sT">0s</b><small>زمان</small></div>
+    </div>
+  </section>
+
+  <section class="card" id="resCard">
+    <div class="ttl"><b>بهترین IPها</b><span class="tag" id="resCount"></span></div>
+    <div class="tabs" id="tabs">
+      <div class="tab on" data-s="score">بهترین کیفیت</div>
+      <div class="tab" data-s="ping">کمترین پینگ</div>
+      <div class="tab" data-s="stable">پایدارترین</div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="acts">
+      <button class="btn pri" id="cpAll">کپی همه‌ی لینک‌ها</button>
+      <button class="btn sec" id="dlTxt">دانلود فایل</button>
+    </div>
+    <div class="note">امتیاز کیفیت از پینگ، نوسان و درصد قطعی ساخته می‌شه. مرورگر نمی‌تونه سرعت داخل تونل رو بگیره؛ دو سه تای اول رو تو v2rayNG با «تست سرعت» امتحان کن و سریع‌ترین رو نگه دار.</div>
+  </section>
+
+  <footer>Netlify-tunnel · Amirjam000 · همه‌چیز داخل مرورگر خودت اجرا می‌شه</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SAMPLE=__SAMPLE__;
+const $=id=>document.getElementById(id);
+const ECS=["5.160.0.0/16","2.176.0.0/16","2.144.0.0/16","31.56.0.0/16","37.98.0.0/16","46.224.0.0/16","78.38.0.0/16","85.185.0.0/16","94.182.0.0/16","151.232.0.0/16","185.112.32.0/22","188.208.0.0/16","5.200.0.0/16","91.98.0.0/16","176.65.0.0/16","86.55.0.0/16","185.244.0.0/16","88.255.0.0/16","78.160.0.0/16","94.200.0.0/16","5.30.0.0/16","46.4.0.0/16","88.198.0.0/16","5.9.0.0/16","51.15.0.0/16","62.210.0.0/16","145.239.0.0/16","77.88.0.0/16","13.48.0.0/16","15.161.0.0/16","18.130.0.0/16","3.0.0.0/16","13.232.0.0/16","8.8.8.0/24","1.1.1.0/24","202.12.0.0/16"];
+const ANYCAST=["75.2.60.5","99.83.190.102","99.83.231.61"];
+const DEEP=["75.2.60.0/24","99.83.190.0/24","99.83.231.0/24"];
+let mode="quick",sortBy="score",cfg=null,stopFlag=false,running=false,results=[];
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1600)}
+
+// ---------- config ----------
+function parseCfg(t){
+  t=t.trim(); if(!t) return null;
+  if(t.startsWith("{")){
+    const j=JSON.parse(t);
+    const ob=(j.outbounds||[]).find(o=>["vless","trojan","vmess"].includes(o.protocol));
+    if(!ob) throw "outbound پیدا نشد";
+    const s=ob.settings||{}; const v=(s.vnext||s.servers||[])[0]||s;
+    const ss=ob.streamSettings||{}; const tls=ss.tlsSettings||{};
+    const net=ss.network||"tcp"; const ns=ss[net+"Settings"]||{};
+    const host=ns.host||(ns.headers&&ns.headers.Host)||tls.serverName||v.address;
+    return {kind:"json",json:j,address:v.address,port:v.port||443,site:host,sni:tls.serverName||host,path:ns.path||"/",net};
+  }
+  const m=t.split(/\s+/)[0].match(/^(vless|trojan):\/\/([^@]+)@([^:/?#]+):?(\d+)?\/?\??([^#]*)#?(.*)$/);
+  if(!m) throw "لینک vless/trojan یا JSON بده";
+  const q=new URLSearchParams(m[5]); const site=q.get("host")||q.get("sni")||m[3];
+  let name="Netlify"; try{name=decodeURIComponent(m[6]||"Netlify")}catch(e){}
+  return {kind:"link",scheme:m[1],user:m[2],address:m[3],port:+(m[4]||443),q,name,site,sni:q.get("sni")||site,path:q.get("path")||"/",net:q.get("type")||"tcp"};
+}
+function linkFor(ip,i){
+  const q=new URLSearchParams(cfg.q); if(!q.get("sni")) q.set("sni",cfg.sni); if(!q.get("host")) q.set("host",cfg.site);
+  return `${cfg.scheme}://${cfg.user}@${ip}:${cfg.port}?${q.toString()}#${encodeURIComponent(cfg.name+" #"+i+" "+ip)}`;
+}
+function jsonFor(ip){
+  const j=JSON.parse(JSON.stringify(cfg.json));
+  const ob=(j.outbounds||[]).find(o=>["vless","trojan","vmess"].includes(o.protocol));
+  const s=ob.settings; const v=(s.vnext||s.servers||[])[0]||s; v.address=ip;
+  const tls=(ob.streamSettings||{}).tlsSettings; if(tls&&!tls.serverName) tls.serverName=cfg.sni;
+  return JSON.stringify(j,null,2);
+}
+function onCfg(){
+  const p=$("parsed");
+  try{cfg=parseCfg($("cfg").value);
+    if(!cfg){p.className="parsed";return}
+    p.className="parsed on";
+    p.innerHTML=[`🌐 ${cfg.site}`,`🔒 SNI ${cfg.sni}`,`🔌 ${cfg.port}`,`🧭 ${cfg.net}`].map(x=>`<span class="pill ltr">${x}</span>`).join("");
+  }catch(e){cfg=null;p.className="parsed on";p.innerHTML=`<span class="pill err">✗ ${e}</span>`}
+  try{localStorage.setItem("nf_cfg",$("cfg").value)}catch(e){}
+}
+$("cfg").addEventListener("input",onCfg);
+try{$("cfg").value=localStorage.getItem("nf_cfg")||""}catch(e){} onCfg();
+$("sample").onclick=()=>{$("cfg").value=SAMPLE;onCfg();toast("نمونه گذاشته شد")};
+$("paste").onclick=async()=>{try{$("cfg").value=(await navigator.clipboard.readText()).trim();onCfg();toast("چسبانده شد")}catch(e){$("cfg").focus();toast("دستی Paste کن")}};
+document.querySelectorAll(".mode").forEach(el=>el.onclick=()=>{
+  document.querySelectorAll(".mode").forEach(x=>x.classList.remove("on"));el.classList.add("on");mode=el.dataset.m;
+  $("customBox").style.display=mode==="custom"?"block":"none";
+});
+document.querySelectorAll(".tab").forEach(el=>el.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));el.classList.add("on");sortBy=el.dataset.s;render();
+});
+
+// ---------- ip helpers ----------
+const ip2n=ip=>ip.split(".").reduce((a,b)=>a*256+(+b),0);
+const n2ip=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255].join(".");
+function hosts(c){
+  c=c.trim(); if(!c) return [];
+  if(!c.includes("/")) return /^\d+\.\d+\.\d+\.\d+$/.test(c)?[c]:[];
+  let [ip,p]=c.split("/");p=Math.max(16,+p);
+  const size=2**(32-p), base=Math.floor(ip2n(ip)/size)*size, out=[];
+  if(size<=2){for(let i=0;i<size;i++)out.push(n2ip(base+i));return out}
+  for(let i=1;i<size-1;i++) out.push(n2ip(base+i)); return out;
+}
+const around=(ips,p)=>{const s=new Set(ips);ips.forEach(ip=>hosts(ip+"/"+p).forEach(x=>s.add(x)));return [...s]};
+
+// ---------- discovery ----------
+async function doh(name,ecs){
+  try{const r=await fetch(`https://dns.google/resolve?name=${name}&type=A&edns_client_subnet=${ecs}`,{signal:AbortSignal.timeout(6000)});
+    return ((await r.json()).Answer||[]).filter(a=>a.type===1).map(a=>a.data)}catch(e){return []}
+}
+async function dohCf(name){
+  try{const r=await fetch(`https://cloudflare-dns.com/dns-query?name=${name}&type=A`,{headers:{accept:"application/dns-json"},signal:AbortSignal.timeout(6000)});
+    return ((await r.json()).Answer||[]).filter(a=>a.type===1).map(a=>a.data)}catch(e){return []}
+}
+async function discover(site){
+  const set=new Set(ANYCAST); let d=0;
+  phase(`پیدا کردن لبه‌های ${site} از ${fa(ECS.length)} منطقه…`);
+  await pool(ECS.map(e=>async()=>{(await doh(site,e)).forEach(x=>set.add(x));arc(++d/ECS.length*.15)}),12);
+  (await dohCf(site)).forEach(x=>set.add(x));
+  if(/^\d+\.\d+\.\d+\.\d+$/.test(cfg.address)) set.add(cfg.address);
+  return [...set];
+}
+
+// ---------- probe ----------
+// https://IP fails on the certificate right after the TLS handshake, so the time
+// to that error ≈ TCP + TLS round trips; a blocked/dropped IP runs into the timeout.
+async function probeOnce(ip,port,to){
+  const t0=performance.now();
+  try{await fetch(`https://${ip}:${port}/__nf${Math.random().toString(36).slice(2)}`,{mode:"no-cors",cache:"no-store",signal:AbortSignal.timeout(to)});return performance.now()-t0}
+  catch(e){const dt=performance.now()-t0; if(e.name==="TimeoutError"||e.name==="AbortError"||dt>=to-5||dt<8) return null; return dt}
+}
+async function probe(ip,port,tries,to){
+  const l=[];
+  for(let i=0;i<tries&&!stopFlag;i++){const t=await probeOnce(ip,port,to); if(t!=null)l.push(t)}
+  if(!l.length) return null;
+  const s=l.slice().sort((a,b)=>a-b), med=s[Math.floor(s.length/2)];
+  const mean=l.reduce((a,b)=>a+b,0)/l.length, jit=Math.sqrt(l.reduce((a,b)=>a+(b-mean)**2,0)/l.length);
+  const loss=1-l.length/tries;
+  const score=Math.round(med+jit*1.5+loss*800);
+  return {ip,ok:l.length,tries,ms:Math.round(med),jit:Math.round(jit),loss,score};
+}
+async function pool(tasks,n){let i=0;const w=async()=>{while(i<tasks.length&&!stopFlag){await tasks[i++]()}};await Promise.all(Array.from({length:Math.min(n,tasks.length)},w))}
+const arc=f=>$("arc").style.strokeDashoffset=565.5*(1-Math.min(1,f));
+const phase=t=>$("phase").textContent=t;
+
+// ---------- run ----------
+$("go").onclick=async()=>{
+  if(running){stopFlag=true;phase("در حال توقف…");return}
+  if(!cfg){toast("اول کانفیگ معتبر بذار");$("cfg").focus();return}
+  running=true;stopFlag=false;results=[];
+  const go=$("go");go.classList.remove("pulse");go.classList.add("run");go.innerHTML=`<b id="pct">۰٪</b><small>توقف</small>`;
+  $("sOk").textContent="۰";$("sDone").textContent="۰";arc(0);
+  const tries=+$("tries").value||4,to=+$("timeout").value||2500,conc=+$("conc").value||20;
+  const T0=performance.now(),tick=setInterval(()=>$("sT").textContent=fa(Math.round((performance.now()-T0)/1000))+"s",500);
+  let ips=[];
+  if(mode==="custom"){$("custom").value.split(/[\s,]+/).forEach(c=>hosts(c).forEach(x=>ips.push(x)));ips=[...new Set(ips)]}
+  else{const seeds=await discover(cfg.site);
+    ips=mode==="quick"?seeds:mode==="full"?around(seeds,24):(()=>{const s=new Set(around(seeds,22));DEEP.forEach(r=>hosts(r).forEach(x=>s.add(x)));return [...s]})()}
+  const tr=mode==="deep"?Math.max(tries,5):tries, base=mode==="custom"?0:.15;
+  phase(`تست ${fa(ips.length)} IP، هر کدوم ${fa(tr)} بار`);
+  let done=0;
+  await pool(ips.map(ip=>async()=>{
+    const r=await probe(ip,cfg.port,tr,to);done++;
+    if(r){results.push(r);$("sOk").textContent=fa(results.length);if(results.length<=3||results.length%4===0)render()}
+    $("sDone").textContent=fa(done);const f=base+(1-base)*done/ips.length;arc(f);const p=$("pct");if(p)p.textContent=fa(Math.round(f*100))+"٪";
+  }),conc);
+  clearInterval(tick);running=false;
+  go.classList.remove("run");go.classList.add("pulse");go.innerHTML=`اسکن دوباره<small>Scan again</small>`;
+  phase(stopFlag?"متوقف شد":results.length?`تمام شد ✓ ${fa(results.length)} IP تمیز`:"IP تمیزی پیدا نشد؛ حالت کامل یا عمیق رو امتحان کن");
+  render(); if(results.length) $("resCard").scrollIntoView({behavior:"smooth"});
+};
+
+function sorted(){
+  const r=results.slice();
+  if(sortBy==="ping") r.sort((a,b)=>a.ms-b.ms||a.loss-b.loss);
+  else if(sortBy==="stable") r.sort((a,b)=>a.loss-b.loss||a.jit-b.jit||a.ms-b.ms);
+  else r.sort((a,b)=>a.score-b.score);
+  return r.slice(0,+$("top").value||20);
+}
+const cpIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="3"/><path d="M5 15V6a3 3 0 0 1 3-3h9"/></svg>`;
+function render(){
+  if(!results.length&&running) return;
+  $("resCard").style.display="block";
+  const top=sorted(); $("resCount").textContent=fa(results.length)+" مورد";
+  const worst=Math.max(...top.map(r=>r.score),400);
+  $("list").innerHTML=top.length?top.map((r,i)=>{
+    const c=r.ms<250?"g":r.ms<600?"y":"r", q=Math.max(6,100-r.score/worst*90);
+    const qc=q>66?"#35e08b":q>40?"#ffb547":"#ff5d6c";
+    return `<div class="item ${i===0?"best":""}"><div class="rk">${fa(i+1)}</div>
+      <div class="mid"><div class="ip ltr">${r.ip}</div>
+        <div class="meta"><span>نوسان ${fa(r.jit)}ms</span><span>موفق ${fa(r.ok)}/${fa(r.tries)}</span></div>
+        <div class="q"><i style="width:${q}%;background:${qc}"></i></div></div>
+      <div class="ping ${c}">${fa(r.ms)}<small>ms</small></div>
+      <button class="cp" data-ip="${r.ip}" data-i="${i+1}" aria-label="copy">${cpIcon}</button></div>`}).join("")
+    :`<div class="empty">هنوز IP تمیزی پیدا نشده</div>`;
+  document.querySelectorAll(".cp").forEach(b=>b.onclick=()=>copy(cfg.kind==="link"?linkFor(b.dataset.ip,b.dataset.i):jsonFor(b.dataset.ip),"لینک "+b.dataset.ip+" کپی شد"));
+}
+function allText(){const t=sorted();return cfg.kind==="link"?t.map((r,i)=>linkFor(r.ip,i+1)).join("\n"):t.map(r=>r.ip).join("\n")}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast(msg||"کپی شد")}
+$("cpAll").onclick=()=>copy(allText(),cfg.kind==="link"?"همه‌ی لینک‌ها کپی شد؛ تو v2rayNG از کلیپ‌بورد وارد کن":"IPها کپی شد");
+$("dlTxt").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([allText()],{type:"text/plain"}));a.download="netlify_clean.txt";a.click()};
+</script>
+</body>
+</html>
