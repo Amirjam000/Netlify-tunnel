@@ -39,3 +39,5 @@ python3 scanner/netlify_scan.py
 Modes: 1 Quick (your site's Netlify edges via DNS from 36 regions + anycast), 2 Full (+ each /24), 3 Deep (/22 + known Netlify ranges, 5 tries), 4 SNI scan (Netlify serves your Host behind any SNI it hosts), 5 Custom IPs/CIDRs/file, 6 Speed test saved results, 7 Single IP. An IP is clean when TLS works, Netlify answers and the edge forwards to your origin. xray-core is downloaded automatically for a real in-tunnel speed test. Output: `netlify_best_links.txt` (ready links) and `netlify_results.csv`. Run it from the network you will use.
 
 Non-interactive: `python3 scanner/netlify_scan.py --link "vless://..." --mode 2 --yes --speed`
+
+Browser version (phone, nothing to install): https://amirjam000.github.io/Netlify-tunnel/scanner/ — paste your config, pick a mode, get IPs sorted by quality, ping or stability with ready links. A browser cannot test in-tunnel speed or SNI; use the Python version for that.
