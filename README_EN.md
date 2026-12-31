@@ -27,3 +27,15 @@ CLI alternative: `npm i -g netlify-cli && netlify login && netlify deploy --prod
 Quick check: a POST to `https://YOUR-SITE.netlify.app/xh/x000/<uuid>/0` returning **400** means it reached Xray. 401 = visitor access on, 429 = padding still in Referer, 502 = wrong ORIGIN.
 
 Author: **Amirjam000** · MIT License.
+
+## Clean IP scanner
+
+`scanner/netlify_scan.py` needs only Python 3. Run it and paste your vless link:
+
+```bash
+python3 scanner/netlify_scan.py
+```
+
+Modes: 1 Quick (your site's Netlify edges via DNS from 36 regions + anycast), 2 Full (+ each /24), 3 Deep (/22 + known Netlify ranges, 5 tries), 4 SNI scan (Netlify serves your Host behind any SNI it hosts), 5 Custom IPs/CIDRs/file, 6 Speed test saved results, 7 Single IP. An IP is clean when TLS works, Netlify answers and the edge forwards to your origin. xray-core is downloaded automatically for a real in-tunnel speed test. Output: `netlify_best_links.txt` (ready links) and `netlify_results.csv`. Run it from the network you will use.
+
+Non-interactive: `python3 scanner/netlify_scan.py --link "vless://..." --mode 2 --yes --speed`
