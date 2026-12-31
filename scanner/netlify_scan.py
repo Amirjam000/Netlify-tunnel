@@ -50,10 +50,8 @@ ECS = [
 ANYCAST = ["75.2.60.5", "99.83.231.61"]
 DEEP_RANGES = ["75.2.60.0/24", "99.83.231.0/24"]
 SNI_LIST = [
-    "{site}", "www.netlify.com", "app.netlify.com", "docs.netlify.com",
-    "answers.netlify.com", "api.netlify.com", "vitejs.dev", "vuejs.org",
-    "kubernetes.io", "svelte.dev", "react.dev", "angular.io", "gatsbyjs.com",
-    "docusaurus.io", "astro.build", "nuxt.com", "remix.run", "tailwindcss.com",
+    "kubernetes.io", "letsencrypt.org", "vitejs.dev", "gatsbyjs.com",
+    "www.netlify.com", "app.netlify.com", "docs.netlify.com", "{site}",
 ]
 
 C = {"g": "\033[92m", "y": "\033[93m", "r": "\033[91m", "c": "\033[96m",
