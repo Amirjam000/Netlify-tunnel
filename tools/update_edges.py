@@ -105,7 +105,7 @@ def main():
     nets = sorted({str(ipaddress.ip_network(i + "/24", strict=False)) for i in ips},
                   key=lambda x: tuple(map(int, x.split("/")[0].split("."))))
     os.makedirs(OUT, exist_ok=True)
-    data = {"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    data = {"updated": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
             "count": len(ips), "ips": ips, "ipv6": ips6, "ranges": nets,
             "method": "DNS ECS discovery + TLS/HTTP check that Netlify answers"}
     json.dump(data, open(os.path.join(OUT, "netlify-edges.json"), "w"), indent=1)
