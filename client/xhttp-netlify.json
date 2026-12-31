@@ -1,0 +1,30 @@
+{
+  "remarks": "Netlify XHTTP",
+  "log": {"loglevel": "warning"},
+  "inbounds": [
+    {"tag": "socks", "port": 10808, "listen": "127.0.0.1", "protocol": "socks", "settings": {"udp": true}},
+    {"tag": "http", "port": 10809, "listen": "127.0.0.1", "protocol": "http"}
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "vless",
+      "settings": {"address": "YOUR-SITE.netlify.app", "port": 443, "id": "YOUR-UUID", "encryption": "none"},
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "tls",
+        "tlsSettings": {"serverName": "YOUR-SITE.netlify.app", "fingerprint": "chrome", "alpn": ["h2", "http/1.1"]},
+        "xhttpSettings": {
+          "path": "/xh/x000",
+          "host": "YOUR-SITE.netlify.app",
+          "mode": "packet-up",
+          "xPaddingObfsMode": true,
+          "xPaddingPlacement": "query",
+          "xPaddingKey": "x_padding"
+        }
+      }
+    },
+    {"tag": "direct", "protocol": "freedom"}
+  ],
+  "routing": {"rules": [{"type": "field", "ip": ["geoip:private"], "outboundTag": "direct"}]}
+}
