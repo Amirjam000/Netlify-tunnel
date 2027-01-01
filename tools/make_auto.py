@@ -61,14 +61,15 @@ def parse(link):
     extra.setdefault("xPaddingKey", "x_padding")
     site = q.get("host") or q.get("sni") or u.hostname
     return {"uuid": up.unquote(u.username), "port": u.port or 443, "site": site,
-            "path": q.get("path", "/"), "mode": q.get("mode", "packet-up"), "extra": extra}
+            "path": q.get("path", "/"), "mode": q.get("mode", "packet-up"), "extra": extra,
+            "enc": q.get("encryption", "none") or "none"}
 
 
 def member(c, ip, sni, i):
     xs = {"path": c["path"], "host": c["site"], "mode": c["mode"]}
     xs.update(c["extra"])
     return {"tag": f"lb-{i:02d}", "protocol": "vless",
-            "settings": {"address": ip, "port": c["port"], "id": c["uuid"], "encryption": "none"},
+            "settings": {"address": ip, "port": c["port"], "id": c["uuid"], "encryption": c["enc"]},
             "streamSettings": {"network": "xhttp", "security": "tls",
                                "tlsSettings": {"serverName": sni, "fingerprint": FPS[i % 3],
                                                "alpn": ["h2", "http/1.1"]},
