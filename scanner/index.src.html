@@ -116,11 +116,9 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
     </div>
     <textarea id="cfg" spellcheck="false" placeholder="vless://...   |   JSON config"></textarea>
     <div class="parsed" id="parsed"></div>
-    <div class="fld" style="margin-top:12px"><label>SNI لینک‌های خروجی (دامنه‌ی netlify.app در ایران فیلتره)</label>
+    <div class="fld" style="margin-top:12px"><label>SNI لینک‌های خروجی (۱۰۸ SNI با گواهی معتبر روی نتلیفای)</label>
       <select id="sniSel" style="width:100%;background:rgba(0,0,0,.35);border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:10px;font:inherit;direction:ltr">
-        <option value="kubernetes.io">kubernetes.io</option><option value="letsencrypt.org">letsencrypt.org</option>
-        <option value="vitejs.dev">vitejs.dev</option><option value="gatsbyjs.com">gatsbyjs.com</option>
-        <option value="www.netlify.com">www.netlify.com</option><option value="__own">SNI خود کانفیگ</option><option value="__all">همه (هر IP × ۵ SNI)</option>
+        <option value="__all" selected>همه‌ی SNIها (هر IP × چند SNI مختلف) ✓ پیشنهادی</option><option value="kubernetes.io">kubernetes.io</option><option value="letsencrypt.org">letsencrypt.org</option><option value="vitejs.dev">vitejs.dev</option><option value="gatsbyjs.com">gatsbyjs.com</option><option value="vuejs.org">vuejs.org</option><option value="gohugo.io">gohugo.io</option><option value="nixos.org">nixos.org</option><option value="scipy.org">scipy.org</option><option value="sass-lang.com">sass-lang.com</option><option value="asana.com">asana.com</option><option value="docusign.com">docusign.com</option><option value="prettier.io">prettier.io</option><option value="__own">SNI خود کانفیگ</option>
       </select></div>
   </section>
 
@@ -135,10 +133,11 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
     <div id="customBox"><textarea id="custom" style="min-height:70px" placeholder="99.83.231.61, 52.52.192.0/24"></textarea></div>
     <details><summary>تنظیمات پیشرفته</summary>
       <div class="grid">
-        <div class="fld"><label>تست هر IP</label><input id="tries" type="number" value="4" min="1" max="10"></div>
-        <div class="fld"><label>تایم‌اوت (ms)</label><input id="timeout" type="number" value="2500" min="500" step="250"></div>
-        <div class="fld"><label>هم‌زمانی</label><input id="conc" type="number" value="32" min="1" max="96"></div>
+        <div class="fld"><label>تست هر IP</label><input id="tries" type="number" value="3" min="1" max="10"></div>
+        <div class="fld"><label>تایم‌اوت (ms)</label><input id="timeout" type="number" value="2000" min="500" step="250"></div>
+        <div class="fld"><label>هم‌زمانی</label><input id="conc" type="number" value="64" min="1" max="160"></div>
         <div class="fld"><label>تعداد نتیجه</label><input id="top" type="number" value="20" min="1" max="100"></div>
+        <div class="fld"><label>SNI برای هر IP</label><input id="spi" type="number" value="8" min="1" max="108"></div>
       </div>
     </details>
   </section>
@@ -169,7 +168,7 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
       <button class="btn pri" id="cpAll">کپی همه‌ی لینک‌ها</button>
       <button class="btn sec" id="dlTxt">دانلود فایل</button>
     </div>
-    <div class="note">فقط IPهایی که واقعاً لبه‌ی نتلیفای‌اند تست می‌شن (لیست تأییدشده + جواب DNS خود نتلیفای). امتیاز کیفیت از پینگ، نوسان و درصد قطعی ساخته می‌شه. مرورگر نمی‌تونه سرعت داخل تونل رو بگیره؛ دو سه تای اول رو تو v2rayNG با «تست سرعت» امتحان کن و سریع‌ترین رو نگه دار.</div>
+    <div class="note">⚠️ مرورگر نمی‌تونه اتصال واقعی داخل تونل یا SNI دلخواه رو تست کنه؛ این صفحه فقط لبه‌های زنده رو غربال می‌کنه. برای <b>تست واقعی</b>: «کپی همه‌ی لینک‌ها» بزن (هر IP با چند SNI مختلف)، تو v2rayNG از کلیپ‌بورد وارد کن و «تست تأخیر واقعی» (Real delay) همه رو بزن؛ هر کدوم جواب داد همون سالمه. اسکنر پایتون (Termux یا کامپیوتر) خودش با xray تست واقعی + سرعت می‌گیره و فقط لینک‌های سالم رو می‌ده.</div>
   </section>
 
   <footer>Netlify-tunnel · Amirjam000 · همه‌چیز داخل مرورگر خودت اجرا می‌شه</footer>
@@ -180,7 +179,7 @@ footer{text-align:center;color:var(--mut);font-size:11.5px;margin-top:20px}
 const SAMPLE=__SAMPLE__;
 const $=id=>document.getElementById(id);
 const ECS=["5.160.0.0/16","2.176.0.0/16","2.144.0.0/16","31.56.0.0/16","37.98.0.0/16","46.224.0.0/16","78.38.0.0/16","85.185.0.0/16","94.182.0.0/16","151.232.0.0/16","185.112.32.0/22","188.208.0.0/16","5.200.0.0/16","91.98.0.0/16","176.65.0.0/16","86.55.0.0/16","185.244.0.0/16","88.255.0.0/16","78.160.0.0/16","94.200.0.0/16","5.30.0.0/16","46.4.0.0/16","88.198.0.0/16","5.9.0.0/16","51.15.0.0/16","62.210.0.0/16","145.239.0.0/16","77.88.0.0/16","13.48.0.0/16","15.161.0.0/16","18.130.0.0/16","3.0.0.0/16","13.232.0.0/16","8.8.8.0/24","1.1.1.0/24","202.12.0.0/16"];
-let VERIFIED=["3.33.186.135", "13.52.188.95", "13.215.239.219", "15.197.167.90", "15.229.173.185", "16.179.249.222", "18.208.88.157", "35.157.26.135", "52.52.192.191", "52.74.6.109", "54.232.119.62", "54.253.94.210", "63.176.8.12", "63.176.8.218", "75.2.60.5", "98.84.224.111", "99.83.231.61"], VERIFIED6=["2406:da11:5dd:d901::1f5", "2406:da12:53f:c100::1f5", "2406:da14:ef6:8500::1f5", "2406:da18:b3d:e201::1f5", "2406:da18:b3d:e201::258", "2406:da18:b3d:e201::259", "2406:da1a:103:e602::1f5", "2406:da1c:cc9:3500::1f5", "2406:da1c:cc9:3500::258", "2406:da1c:cc9:3500::259", "2600:1f11:870:e601::1f5", "2600:1f16:1a4:a001::1f5", "2600:1f16:1a4:a001::1f6", "2600:1f18:16e:df01::1f5", "2600:1f18:16e:df01::1f6", "2600:1f18:16e:df01::258", "2600:1f18:16e:df01::259", "2600:1f1c:446:4900::1f5", "2600:1f1c:446:4900::1f6", "2600:1f1c:446:4900::258", "2600:1f1c:446:4900::259", "2600:1f1e:7c1:c300::1f5", "2600:1f1e:7c1:c300::258", "2600:1f1e:7c1:c300::259", "2606:4700:3031::ac43:90fe", "2606:4700:3035::6815:5f88", "2a05:d014:58f:6200::1f5", "2a05:d014:58f:6200::1f6", "2a05:d014:58f:6200::258", "2a05:d014:58f:6200::259", "2a05:d01c:9e6:f102::1f5"]; // fallback; fresh list loads from data/netlify-edges.json
+let VERIFIED=["3.33.186.135", "13.52.188.95", "13.215.239.219", "15.197.167.90", "15.229.173.185", "16.179.249.222", "18.208.88.157", "35.157.26.135", "52.52.192.191", "52.74.6.109", "54.232.119.62", "54.253.94.210", "63.176.8.12", "63.176.8.218", "75.2.60.5", "98.84.224.111", "99.83.231.61", "104.198.14.52"], VERIFIED6=["2406:da11:5dd:d901::1f5", "2406:da12:53f:c100::1f5", "2406:da14:ef6:8500::1f5", "2406:da18:b3d:e201::1f5", "2406:da18:b3d:e201::258", "2406:da18:b3d:e201::259", "2406:da1a:103:e602::1f5", "2406:da1c:cc9:3500::1f5", "2406:da1c:cc9:3500::258", "2406:da1c:cc9:3500::259", "2600:1f11:870:e601::1f5", "2600:1f16:1a4:a001::1f5", "2600:1f16:1a4:a001::1f6", "2600:1f18:16e:df01::1f5", "2600:1f18:16e:df01::1f6", "2600:1f18:16e:df01::258", "2600:1f18:16e:df01::259", "2600:1f1c:446:4900::1f5", "2600:1f1c:446:4900::1f6", "2600:1f1c:446:4900::258", "2600:1f1c:446:4900::259", "2600:1f1e:7c1:c300::1f5", "2600:1f1e:7c1:c300::258", "2600:1f1e:7c1:c300::259", "2606:4700:3031::ac43:90fe", "2606:4700:3035::6815:5f88", "2a05:d014:58f:6200::1f5", "2a05:d014:58f:6200::1f6", "2a05:d014:58f:6200::258", "2a05:d014:58f:6200::259", "2a05:d01c:9e6:f102::1f5"]; // fallback; fresh list loads from data/netlify-edges.json
 const ANYCAST=["75.2.60.5","99.83.231.61"];
 const ECS_WIDE=(()=>{const o=[];for(let a=1;a<224;a++){if(a===10||a===127)continue;o.push(a+"."+((a*73)%256)+".0.0/16")}return o})();
 const LIST_URLS=["../data/netlify-edges.json","https://amirjam000.github.io/Netlify-tunnel/data/netlify-edges.json"];
@@ -213,10 +212,11 @@ function parseCfg(t){
   let name="Netlify"; try{name=decodeURIComponent(m[6]||"Netlify")}catch(e){}
   return {kind:"link",scheme:m[1],user:m[2],address:m[3],port:+(m[4]||443),q,name,site,sni:q.get("sni")||site,path:q.get("path")||"/",net:q.get("type")||"tcp"};
 }
-const SNIS=["kubernetes.io","letsencrypt.org","vitejs.dev","gatsbyjs.com","www.netlify.com"];
+const SNIS=["kubernetes.io", "letsencrypt.org", "vitejs.dev", "gatsbyjs.com", "vuejs.org", "gohugo.io", "nixos.org", "scipy.org", "sass-lang.com", "asana.com", "docusign.com", "prettier.io", "eslint.org", "babeljs.io", "helm.sh", "prometheus.io", "istio.io", "jestjs.io", "redux.js.org", "storybook.js.org", "mui.com", "yarnpkg.com", "lodash.com", "vitest.dev", "vite.dev", "jamstack.org", "www.smashingmagazine.com", "cert-manager.io", "etcd.io", "fluxcd.io", "knative.dev", "cilium.io", "containerd.io", "opentelemetry.io", "gridsome.org", "www.11ty.dev", "pinia.vuejs.org", "router.vuejs.org", "vueuse.org", "vitepress.dev", "vuepress.vuejs.org", "biomejs.dev", "thanos.io", "jaegertracing.io", "falco.org", "kyverno.io", "dapr.io", "keda.sh", "crossplane.io", "longhorn.io", "vitess.io", "tikv.org", "www.gatsbyjs.com", "emberjs.com", "htmx.org", "kustomize.io", "kind.sigs.k8s.io", "minikube.sigs.k8s.io", "cluster-api.sigs.k8s.io", "gateway-api.sigs.k8s.io", "krew.sigs.k8s.io", "www.cockroachlabs.com", "www.apollographql.com", "tauri.app", "www.kubernetes.io", "reactnative.dev", "nx.dev", "testing-library.com", "vuex.vuejs.org", "cli.vuejs.org", "v2.vuejs.org", "nuxtjs.org", "feathericons.com", "ml5js.org", "xarray.dev", "elixir-lang.org", "www.erlang.org", "ghost.org", "decapcms.org", "middlemanapp.com", "hexo.io", "kubeflow.org", "kubeedge.io", "volcano.sh", "karmada.io", "fluentd.org", "envoyproxy.io", "www.envoyproxy.io", "traefik.io", "coredns.io", "spiffe.io", "notaryproject.dev", "theupdateframework.io", "in-toto.io", "sigstore.dev", "openpolicyagent.org", "cloudevents.io", "velero.io", "tekton.dev", "operatorframework.io", "kubebuilder.io", "kops.sigs.k8s.io", "www.netlify.com", "answers.netlify.com", "developers.netlify.com", "docs.netlify.com", "app.netlify.com", "netlify.com"];
 function linkFor(ip,i,sniOverride){
   const q=new URLSearchParams(cfg.q); if(!q.get("sni")) q.set("sni",cfg.sni); if(!q.get("host")) q.set("host",cfg.site);
-  const sel=sniOverride||$("sniSel").value; if(sel!=="__own"&&sel!=="__all"){q.set("sni",sel);q.set("host",cfg.site)}
+  let sel=sniOverride||$("sniSel").value; if(sel==="__all") sel=SNIS[((+String(i).split(/\D/)[0]||1)-1)%SNIS.length];
+  if(sel!=="__own"){q.set("sni",sel);q.set("host",cfg.site)}
   return `${cfg.scheme}://${cfg.user}@${host(ip)}:${cfg.port}?${q.toString()}#${encodeURIComponent(cfg.name+" #"+i+" "+ip)}`;
 }
 function jsonFor(ip){
@@ -323,12 +323,12 @@ $("go").onclick=async()=>{
   const tr=mode==="deep"?Math.max(tries,8):tries, base=mode==="custom"?0:.15;
   phase(`تست ${fa(ips.length)} IP، هر کدوم ${fa(tr)} بار`);
   // phase 1: one fast try per IP, high concurrency
-  const fastTo=Math.min(to,1800), p1=[]; let done=0;
+  const fastTo=Math.min(to,1500), p1=[]; let done=0;
   phase(`مرحله ۱: غربال سریع ${fa(ips.length)} IP`);
   await pool(ips.map(ip=>async()=>{
     const t=await probeOnce(ip,cfg.port,fastTo); done++; if(t!=null)p1.push(ip);
     $("sDone").textContent=fa(done); const f=base+(1-base)*.5*done/ips.length; arc(f); const p=$("pct"); if(p)p.textContent=fa(Math.round(f*100))+"٪";
-  }),Math.max(conc,48));
+  }),Math.max(conc,96));
   // phase 2: full measurement on survivors only
   phase(`مرحله ۲: اندازه‌گیری دقیق ${fa(p1.length)} IP زنده، هر کدوم ${fa(tr)} بار`);
   let d2=0;
@@ -369,7 +369,8 @@ function render(){
   document.querySelectorAll(".cp").forEach(b=>b.onclick=()=>copy(cfg.kind==="link"?linkFor(b.dataset.ip,b.dataset.i):jsonFor(b.dataset.ip),"لینک "+b.dataset.ip+" کپی شد"));
 }
 function allText(){const t=sorted();if(cfg.kind!=="link")return t.map(r=>r.ip).join("\n");
-  if($("sniSel").value==="__all")return t.flatMap((r,i)=>SNIS.map(sn=>linkFor(r.ip,(i+1)+" "+sn,sn))).join("\n");
+  if($("sniSel").value==="__all"){const k=Math.min(SNIS.length,+$("spi").value||8);
+    return t.flatMap((r,i)=>Array.from({length:k},(_,j)=>{const sn=SNIS[(i*k+j)%SNIS.length];return linkFor(r.ip,(i+1)+"."+(j+1)+" "+sn,sn)})).join("\n")}
   return t.map((r,i)=>linkFor(r.ip,i+1)).join("\n")}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast(msg||"کپی شد")}
 $("cpAll").onclick=()=>copy(allText(),cfg.kind==="link"?"همه‌ی لینک‌ها کپی شد؛ تو v2rayNG از کلیپ‌بورد وارد کن":"IPها کپی شد");
