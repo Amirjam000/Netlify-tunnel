@@ -36,11 +36,11 @@ Author: **Amirjam000** · MIT License.
 python3 scanner/netlify_scan.py
 ```
 
-Modes: 1 Quick (your site's Netlify edges via DNS from 36 regions + anycast), 2 Full (+ each /24), 3 Deep (/22 + known Netlify ranges, 5 tries), 4 SNI scan (Netlify serves your Host behind any SNI it hosts), 5 Custom IPs/CIDRs/file, 6 Speed test saved results, 7 Single IP. An IP is clean when TLS works, Netlify answers and the edge forwards to your origin. xray-core is downloaded automatically for a real in-tunnel speed test. Output: `netlify_best_links.txt` (ready links) and `netlify_results.csv`. Run it from the network you will use.
+v2 tests in three steps: (1) every IP x every SNI with TCP + TLS using that SNI and Netlify's valid certificate, which is what your ISP's DPI sees, without touching your relay (so no Netlify 429 rate limit); 108 Netlify-hosted SNIs; (2) a REAL connection through xray-core with your own link for the best IP+SNI pairs, spread over many IPs and SNIs, twice each, and only passing pairs become links (429 and post-TLS blocking are reported); (3) download speed on the top 3. Modes: 1 Quick (all edges x 25 SNIs, real test 12), 2 Full (DNS edges x 108 SNIs, real test 20, `--v6` for IPv6), 3 Deep (more DNS regions, 3 tries, real test 30), 4 SNI scan, 5 Custom IPs, 6 Real test saved results, 7 Single IP. Netlify has about 18 IPv4 edges and the /24s around them are not Netlify, so the width comes from IP x SNI. Encrypted / xPadding links need Xray 26 (downloaded automatically). Android: Termux, `pkg install python`, then run the script.
 
-Non-interactive: `python3 scanner/netlify_scan.py --link "vless://..." --mode 2 --yes --speed`
+Non-interactive: `python3 scanner/netlify_scan.py --link "vless://..." --mode 2 --yes`
 
-Browser version (phone, nothing to install): https://amirjam000.github.io/Netlify-tunnel/scanner/ — paste your config, pick a mode, get IPs sorted by quality, ping or stability with ready links. A browser cannot test in-tunnel speed or SNI; use the Python version for that.
+Browser version (phone, nothing to install): https://amirjam000.github.io/Netlify-tunnel/scanner/ — paste your config, pick a mode, get IPs sorted by quality, ping or stability with ready links. A browser cannot make a real tunnel connection or choose the SNI, so it only pre-filters live edges; copy all links (each IP with several of the 108 SNIs) into v2rayNG and run Real delay, or use the Python version.
 
 ## Auto config
 
